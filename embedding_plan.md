@@ -10,6 +10,8 @@
 - **Scope:** deduplicated recipes only, not the raw 2.2M.
 - **Interface:** CLI/function only for now. A web UI comes later, not part of this plan.
 
+Note: All this done locally
+
 ## Architecture
 
 ```
