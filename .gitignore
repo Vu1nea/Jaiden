@@ -233,3 +233,6 @@ RECIPENLG_dataset.csv
 lancedb_data/
 recipes.parquet
 *.log
+
+# subagent-driven-development scratch
+.superpowers/
