@@ -1,6 +1,8 @@
 """Semantic recipe search with hard allergen/diet filters.
 
     python search.py "creamy pasta" dairy gluten
+
+Paging: search(query, exclude, k=10, offset=0). A blank query browses with filters only.
 """
 import json
 import sys
@@ -25,20 +27,26 @@ def _table():
     return lancedb.connect(str(DB)).open_table('recipes')
 
 
-def search(query, exclude=(), strict=True, k=10):
-    """Top-k recipes for `query` that contain none of the `exclude` flags (names from build_tags.FLAGS).
+def search(query, exclude=(), strict=True, k=10, offset=0):
+    """Page of recipes (`k` rows starting at `offset`) containing none of the `exclude` flags (names from build_tags.FLAGS).
 
+    A non-blank `query` runs semantic search, ranked by cosine distance (rows carry `_distance`).
+    An empty or whitespace-only `query` browses: a filter-only scan in id order, with no `_distance`.
     strict=True also excludes recipes where an ingredient only *maybe* has the flag.
     """
     unknown = set(exclude) - set(FLAGS)
     if unknown:
         raise ValueError(f'unknown flags {sorted(unknown)}; choose from {FLAGS}')
     cols = list(exclude) + ['maybe_' + f for f in exclude if strict]
-    vec = _model().encode(query, normalize_embeddings=True)
-    q = _table().search(vec).metric('cosine').limit(k)
-    if cols:
-        q = q.where(' AND '.join(f'NOT {c}' for c in cols), prefilter=True)
-    return q.to_list()
+    where = ' AND '.join(f'NOT {c}' for c in cols)
+    if query.strip():
+        vec = _model().encode(query, normalize_embeddings=True)
+        q = _table().search(vec).metric('cosine')
+    else:
+        q = _table().search()
+    if where:
+        q = q.where(where, prefilter=True)
+    return q.limit(k).offset(offset).to_list()
 
 
 if __name__ == '__main__':
