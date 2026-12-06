@@ -3,3 +3,6 @@ sentence-transformers
 pandas
 pyarrow
 pytest
+fastapi
+uvicorn
+httpx
