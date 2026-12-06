@@ -236,3 +236,7 @@ recipes.parquet
 
 # subagent-driven-development scratch
 .superpowers/
+
+# frontend
+node_modules/
+frontend/dist/
