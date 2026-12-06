@@ -228,4 +228,8 @@ RECIPENLG_dataset.csv
 
 .vscode
 
-search.py
+
+# embedding pipeline outputs
+lancedb_data/
+recipes.parquet
+*.log
