@@ -9,13 +9,14 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-sys.path.insert(0, str(Path(__file__).parent / 'ingredient_categorization'))
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(REPO / 'ingredient_categorization'))
 from ner import parse_ner  # noqa: E402
 
-ROOT = Path(__file__).parent
-SRC = ROOT / 'RecipeNLG_dataset.csv'
-LABELS = ROOT / 'ingredient_categorization' / 'labeled_ingredients.csv'
-OUT = ROOT / 'recipes.parquet'
+SRC = REPO / 'RecipeNLG_dataset.csv'
+LABELS = REPO / 'ingredient_categorization' / 'labeled_ingredients.csv'
+OUT = HERE / 'recipes.parquet'
 CHUNK = 50_000
 
 FLAGS = ['tree_nut', 'peanut', 'dairy', 'gluten', 'egg', 'soy', 'fish', 'shellfish', 'sesame', 'meat', 'pork', 'beef']
