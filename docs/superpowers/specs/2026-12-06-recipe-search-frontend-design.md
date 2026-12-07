@@ -24,7 +24,7 @@ A web page where someone searches recipes in plain language and hard-excludes al
 
 ## Frontend (`frontend/`, Vite + Vue 3 + TS, `<script setup>`)
 - No router, no Pinia, no Tailwind. `useSearch()` composable holds query, selected flags, strict, results, loading/error. Plain CSS with `DESIGN.md` tokens as variables.
-- Layout, top to bottom: 64px headline + support line -> `SearchStage` (input, diet/allergen chips, Strict toggle, charcoal submit) -> `SuggestionTabs` (Popular / Diets / Allergens, arrow-prefixed starter queries) -> `ResultList` (ruled rows: title, ingredient preview, "free of" badges, "Load more") -> `RecipePanel` side panel for directions.
+- Layout, top to bottom: 64px headline + support line -> `SearchStage` (input, diet/allergen chips, Strict toggle, charcoal submit) -> `SuggestionTabs` (Popular / Diets / Allergens, arrow-prefixed starter queries) -> `ResultList` (ruled rows: title, ingredient preview, "Excluded:" badges, "Load more") -> `RecipePanel` side panel for directions.
 - Behavior: on load, browse mode shows recipes. Toggling a tag refreshes the list immediately. Typing and submitting switches to search mode; clearing returns to browse. Starter query click fills the input and submits.
 - States: loading skeleton, empty ("No recipes match. Try removing a tag."), error with retry.
 - Verify at desktop and mobile widths against `DESIGN.md` Don'ts.
