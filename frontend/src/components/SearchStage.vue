@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import type { FlagGroup } from '../api'
+import { flagLabel } from '../flags'
 import TagChip from './TagChip.vue'
 
 const props = defineProps<{
@@ -21,12 +22,6 @@ defineEmits<{
 }>()
 
 const id = useId()
-
-/** 'tree_nut' -> 'Tree nut' */
-function flagLabel(flag: string) {
-  const words = flag.replace(/_/g, ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
 
 function presetActive(flags: string[]) {
   return flags.length > 0 && flags.every((f) => props.selected.has(f))

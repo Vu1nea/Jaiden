@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { fetchFlags } from './api'
-import type { FlagGroup } from './api'
+import type { FlagGroup, Recipe } from './api'
 import { useSearch } from './useSearch'
 import SearchStage from './components/SearchStage.vue'
 import SuggestionTabs from './components/SuggestionTabs.vue'
+import ResultList from './components/ResultList.vue'
+import RecipePanel from './components/RecipePanel.vue'
 
 const search = useSearch()
-const { query, selected, strict, loading } = search
+const { query, selected, strict, recipes, hasMore, loading, loadingMore, error } = search
+const openRecipe = ref<Recipe | null>(null)
 
 const groups = ref<FlagGroup[]>([])
 const presets = ref<FlagGroup[]>([])
 const flagsError = ref<string | null>(null)
 
 onMounted(async () => {
+  // Browse mode: an empty query lists the first page of recipes at load.
+  search.submit()
   try {
     const res = await fetchFlags()
     groups.value = res.groups
@@ -74,9 +79,21 @@ function onPick(q: string) {
         <SuggestionTabs @pick="onPick" />
       </section>
 
-      <!-- Task 5: results list and recipe panel render here. -->
-      <section class="results" aria-label="Results"></section>
+      <section class="results" aria-label="Results">
+        <ResultList
+          :recipes="recipes"
+          :has-more="hasMore"
+          :loading="loading"
+          :loading-more="loadingMore"
+          :error="error"
+          :selected="selected"
+          @open="openRecipe = $event"
+          @more="search.loadMore()"
+          @retry="search.retry()"
+        />
+      </section>
     </main>
+    <RecipePanel :recipe="openRecipe" @close="openRecipe = null" />
   </div>
 </template>
 
