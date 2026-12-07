@@ -45,8 +45,7 @@ function onPick(q: string, flags: string[]) {
       <section class="hero">
         <div class="hero-copy">
           <h1 class="t-display headline">
-            Cook around what you can't eat.
-            <span class="continuation">Keep everything else.</span>
+            Recipes with <span class="continuation">you</span> in mind.
           </h1>
           <p class="t-hero-support support">
             Describe a dish and mark the ingredients to leave out. Results are filtered by the ingredients tagged in each recipe.
