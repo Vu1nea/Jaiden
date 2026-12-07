@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Recipe, SearchResponse } from './api'
 import { postSearch } from './api'
@@ -66,14 +67,79 @@ describe('useSearch', () => {
     expect(s.selected.value.size).toBe(0)
   })
 
-  it('applyPreset with an already selected dairy leaves dairy once', async () => {
+  it('togglePreset with an already selected dairy leaves dairy once', async () => {
     mock.mockResolvedValue(page([1]))
     const s = useSearch()
     await s.toggleFlag('dairy')
-    await s.applyPreset(['meat', 'dairy', 'egg'])
+    await s.togglePreset(['meat', 'dairy', 'egg'])
     expect(s.selected.value.size).toBe(3)
-    expect([...s.selected.value].filter((f) => f === 'dairy')).toHaveLength(1)
     expect(mock.mock.calls.at(-1)![0].exclude.sort()).toEqual(['dairy', 'egg', 'meat'])
+  })
+
+  it('togglePreset off keeps hand-picked flags', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    await s.toggleFlag('fish')
+    await s.togglePreset(['meat', 'fish'])
+    expect([...s.selected.value].sort()).toEqual(['fish', 'meat'])
+    const n = mock.mock.calls.length
+    await s.togglePreset(['meat', 'fish'])
+    expect(mock.mock.calls.length).toBe(n + 1)
+    expect([...s.selected.value]).toEqual(['fish'])
+  })
+
+  it('preset made only of hand-picked flags toggles off as a no-op', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    await s.toggleFlag('meat')
+    await s.toggleFlag('fish')
+    await s.togglePreset(['meat', 'fish'])
+    await s.togglePreset(['meat', 'fish'])
+    expect([...s.selected.value].sort()).toEqual(['fish', 'meat'])
+  })
+
+  it('overlapping presets: Vegetarian owns only what Vegan had not added', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    await s.togglePreset(['meat', 'fish', 'egg', 'dairy'])
+    await s.togglePreset(['meat', 'fish'])
+    await s.togglePreset(['meat', 'fish'])
+    expect(s.selected.value.size).toBe(4)
+    await s.togglePreset(['meat', 'fish', 'egg', 'dairy'])
+    expect(s.selected.value.size).toBe(0)
+  })
+
+  it('manual toggle of an owned flag takes ownership from the preset', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    await s.togglePreset(['meat', 'fish'])
+    await s.toggleFlag('fish')
+    await s.toggleFlag('fish')
+    await s.togglePreset(['meat', 'fish'])
+    expect([...s.selected.value]).toEqual(['fish'])
+  })
+
+  it('applyStarter sets query and exactly its flags with one request', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    await s.toggleFlag('fish')
+    mock.mockClear()
+    await s.applyStarter('mac and cheese', ['dairy'])
+    expect(mock).toHaveBeenCalledTimes(1)
+    expect(mock.mock.calls[0][0]).toMatchObject({ query: 'mac and cheese', exclude: ['dairy'], offset: 0 })
+    expect([...s.selected.value]).toEqual(['dairy'])
+    expect(s.query.value).toBe('mac and cheese')
+  })
+
+  it('clearing the query returns to browse', async () => {
+    mock.mockResolvedValue(page([1]))
+    const s = useSearch()
+    s.query.value = 'pasta'
+    await s.submit()
+    s.query.value = ''
+    await nextTick()
+    expect(mock).toHaveBeenCalledTimes(2)
+    expect(mock.mock.calls[1][0]).toMatchObject({ query: '', offset: 0 })
   })
 
   it('stale response is ignored', async () => {

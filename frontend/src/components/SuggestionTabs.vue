@@ -1,43 +1,51 @@
 <script setup lang="ts">
 import { nextTick, ref, useId } from 'vue'
 
-defineEmits<{ pick: [query: string] }>()
+defineEmits<{ pick: [query: string, flags: string[]] }>()
 
-const TABS = [
+interface Starter {
+  label: string
+  q: string
+  flags?: string[]
+}
+
+const plain = (q: string): Starter => ({ label: q, q })
+
+const TABS: { label: string; starters: Starter[] }[] = [
   {
     label: 'Popular',
-    queries: [
+    starters: [
       'creamy pasta',
       'one-pan chicken dinner',
       'chocolate chip cookies',
       'slow cooker chili',
       'lemon garlic salmon',
       'banana bread',
-    ],
+    ].map(plain),
   },
   {
     label: 'Diets',
-    queries: [
-      'high-protein breakfast',
-      'vegetarian lasagna',
-      'low-carb dinner',
-      'vegan curry',
-      'meatless burgers',
-      'light summer salad',
+    starters: [
+      plain('high-protein breakfast'),
+      { label: 'Lasagna, vegetarian', q: 'lasagna', flags: ['meat', 'pork', 'beef', 'fish', 'shellfish'] },
+      plain('low-carb dinner'),
+      { label: 'Curry, vegan', q: 'curry', flags: ['meat', 'pork', 'beef', 'fish', 'shellfish', 'dairy', 'egg'] },
+      { label: 'Burgers, meatless', q: 'burgers', flags: ['meat', 'pork', 'beef', 'fish', 'shellfish'] },
+      plain('light summer salad'),
     ],
   },
   {
     label: 'Allergens',
-    queries: [
-      'no-bake dessert',
-      'egg-free pancakes',
-      'dairy-free mac and cheese',
-      'nut-free granola bars',
-      'gluten-free bread',
-      'soy-free stir fry',
+    starters: [
+      plain('no-bake dessert'),
+      { label: 'Pancakes, egg-free', q: 'pancakes', flags: ['egg'] },
+      { label: 'Mac and cheese, dairy-free', q: 'mac and cheese', flags: ['dairy'] },
+      { label: 'Granola bars, nut-free', q: 'granola bars', flags: ['tree_nut', 'peanut'] },
+      { label: 'Bread, gluten-free', q: 'bread', flags: ['gluten'] },
+      { label: 'Stir fry, soy-free', q: 'stir fry', flags: ['soy'] },
     ],
   },
-] as const
+]
 
 const id = useId()
 const active = ref(0)
@@ -85,10 +93,10 @@ function onKey(e: KeyboardEvent) {
       </div>
     </div>
     <ul :id="`${id}-panel`" class="list" role="tabpanel" :aria-labelledby="`${id}-tab-${active}`">
-      <li v-for="q in TABS[active].queries" :key="q">
-        <button type="button" class="query" @click="$emit('pick', q)">
+      <li v-for="st in TABS[active].starters" :key="st.label">
+        <button type="button" class="query" @click="$emit('pick', st.q, st.flags ?? [])">
           <span class="arrow" aria-hidden="true">&rarr;</span>
-          {{ q }}
+          {{ st.label }}
         </button>
       </li>
     </ul>

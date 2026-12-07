@@ -28,19 +28,14 @@ onMounted(async () => {
   }
 })
 
-// A fully applied preset toggles off; otherwise its flags are added.
-function onPreset(flags: string[]) {
-  if (flags.every((f) => selected.value.has(f))) {
-    selected.value = new Set([...selected.value].filter((f) => !flags.includes(f)))
-    search.applyPreset([])
+function onPick(q: string, flags: string[]) {
+  if (flags.length > 0) {
+    search.applyStarter(q, flags)
   } else {
-    search.applyPreset(flags)
+    // Unflagged starters leave the current exclusions untouched.
+    query.value = q
+    search.submit()
   }
-}
-
-function onPick(q: string) {
-  query.value = q
-  search.submit()
 }
 </script>
 
@@ -54,7 +49,7 @@ function onPick(q: string) {
             <span class="continuation">Keep everything else.</span>
           </h1>
           <p class="t-hero-support support">
-            Describe a dish, mark the ingredients to leave out, and get recipes that skip them.
+            Describe a dish and mark the ingredients to leave out. Results are filtered by the ingredients tagged in each recipe.
           </p>
         </div>
 
@@ -67,7 +62,7 @@ function onPick(q: string) {
           :loading="loading"
           @submit="search.submit()"
           @toggle-flag="search.toggleFlag"
-          @preset="onPreset"
+          @preset="search.togglePreset"
           @update:strict="search.setStrict"
         />
         <p v-if="flagsError" class="flags-error" role="alert">

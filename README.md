@@ -28,6 +28,6 @@ Open http://localhost:5173. The dev server proxies `/api` to port 8000.
 ## Test
 
 ```sh
-python -m pytest tests
+pytest
 cd frontend && npm test
 ```

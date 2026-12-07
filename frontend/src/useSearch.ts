@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { postSearch } from './api'
 import type { Recipe, SearchParams } from './api'
 
@@ -81,16 +81,43 @@ export function useSearch() {
     return reset()
   }
 
+  // Clearing the box returns to browse instead of keeping the old semantic query.
+  watch(query, (v) => {
+    if (!v.trim() && activeQuery) submit()
+  })
+
+  // Per preset (key: sorted flags), the flags it added itself; only these are removed on toggle-off.
+  const presetOwned = new Map<string, Set<string>>()
+
   function toggleFlag(flag: string) {
     const next = new Set(selected.value)
     if (!next.delete(flag)) next.add(flag)
     selected.value = next
+    for (const owned of presetOwned.values()) owned.delete(flag)
     return reset()
   }
 
-  function applyPreset(flags: string[]) {
-    selected.value = new Set([...selected.value, ...flags])
+  function togglePreset(flags: string[]) {
+    const key = [...flags].sort().join(',')
+    const owned = presetOwned.get(key)
+    const next = new Set(selected.value)
+    if (owned && (owned.size > 0 || flags.every((f) => next.has(f)))) {
+      for (const f of owned) next.delete(f)
+      presetOwned.delete(key)
+    } else {
+      const added = flags.filter((f) => !next.has(f))
+      for (const f of added) next.add(f)
+      presetOwned.set(key, new Set(added))
+    }
+    selected.value = next
     return reset()
+  }
+
+  function applyStarter(q: string, flags: string[]) {
+    query.value = q
+    selected.value = new Set(flags)
+    presetOwned.clear()
+    return submit()
   }
 
   function setStrict(v: boolean) {
@@ -110,6 +137,6 @@ export function useSearch() {
 
   return {
     query, selected, strict, recipes, hasMore, loading, loadingMore, error,
-    submit, toggleFlag, applyPreset, setStrict, loadMore, retry,
+    submit, toggleFlag, togglePreset, applyStarter, setStrict, loadMore, retry,
   }
 }

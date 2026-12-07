@@ -32,6 +32,7 @@ def search(query, exclude=(), strict=True, k=10, offset=0):
 
     A non-blank `query` runs semantic search, ranked by cosine distance (rows carry `_distance`).
     An empty or whitespace-only `query` browses: a filter-only scan in id order, with no `_distance`.
+    Browse order is LanceDB's default scan order (ascending id; the table is built in id order, so never append rows out of order).
     strict=True also excludes recipes where an ingredient only *maybe* has the flag.
     """
     unknown = set(exclude) - set(FLAGS)
@@ -51,4 +52,5 @@ def search(query, exclude=(), strict=True, k=10, offset=0):
 
 if __name__ == '__main__':
     for r in search(sys.argv[1], exclude=sys.argv[2:]):
-        print(f"{r['_distance']:.3f}  {r['title']}  --  {', '.join(r['NER'])}")
+        d = r.get('_distance')
+        print(f"{'-' if d is None else format(d, '.3f')}  {r['title']}  --  {', '.join(r['NER'])}")
