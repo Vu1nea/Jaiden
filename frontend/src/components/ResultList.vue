@@ -21,7 +21,7 @@ const emit = defineEmits<{
 
 // Badges describe the filters the shown rows were fetched with. Snapshot the
 // selection whenever a response lands, so rows left over from a failed or
-// in-flight refresh never claim to be free of flags they were not filtered on.
+// in-flight refresh never list exclusions they were not fetched with.
 const freeOf = ref<string[]>([])
 watch(
   () => props.recipes,
@@ -80,7 +80,7 @@ function preview(r: Recipe) {
           <span class="row-title">{{ r.title }}</span>
           <span v-if="r.ner.length" class="row-ner">{{ preview(r) }}</span>
           <span v-if="freeOf.length" class="badges">
-            <span class="free-label">Free of</span>
+            <span class="free-label">Excluded:</span>
             <span v-for="f in freeOf" :key="f" class="badge">{{ f }}</span>
           </span>
         </button>
